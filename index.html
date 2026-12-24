@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>考古題衝刺紀錄</title>
+<meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="考古題"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1216);--ink:light-dark(#2a1118,#fbeaef);--soft:light-dark(#75505b,#cfa9b4);--band:light-dark(#f8bccb,#571f33);--cell:light-dark(#fff,#2b181f);--line:light-dark(#e3a5b5,#75404f);--red:light-dark(#c4124a,#ff7fa3);--on:light-dark(#fff,#2a1118);--lead:light-dark(#3b3437,#efe0e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1200px)/2),4vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,42px);line-height:1.1;font-weight:900}h2{font-size:26px;line-height:1.2;font-weight:900}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--cell);border-radius:22px;padding:6px 16px}
+button:hover{border-color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}:disabled{opacity:.5;cursor:default}
+input,textarea{width:100%;min-height:44px;font-size:16px;background:var(--cell);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--band)}#top header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+#work{display:grid;gap:24px}@media(min-width:960px){#work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#cal .w{text-align:center;font-size:14px;font-weight:700}
+#cal button{border-radius:4px;border-color:transparent;min-height:92px;padding:6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;line-height:1.25}
+#cal button:hover{border-color:var(--red)}#cal button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+#cal b{font-size:16px}#cal .today b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tag{display:inline-flex;align-items:center;max-width:100%;border-radius:5px;padding:1px 7px;font-size:14px;font-weight:700;line-height:1.5;color:#fff;background:#5d5257}
+.tag.a{background:#1f5fbf}.tag.b{background:#8a5a00}.tag.c{background:#7a3fb0}.tag.d{background:#0b7a75}
+#cal .tags{flex-direction:column;align-items:flex-start;gap:3px;margin:3px 0}#cal .tag{font-size:13px;padding:0 6px;white-space:nowrap;overflow:hidden}
+#ptags{margin-bottom:8px}#ptags:empty{display:none}#ptags .tag{font-size:16px;padding:0 0 0 12px;border-radius:8px}#ptags button{border:0;background:none;color:#fff;min-width:44px;padding:0;font-size:20px}
+.dots{display:flex;flex-wrap:wrap;gap:2px;min-height:6px}.dots i{width:10px;height:6px;border-radius:3px;background:var(--lead)}
+.fact{align-self:center;padding:4px 8px;font-weight:500;line-height:1.3}.fact strong{font-size:30px;font-weight:900}
+@media(max-width:600px){#cal button{min-height:76px;padding:4px 3px}#cal .tag{font-size:12px;padding:0 3px;border-radius:3px}#cal .x{display:none}.dots i{width:6px}.fact{font-size:14px}.fact strong{font-size:24px}}
+#day{background:var(--bg);padding:clamp(16px,2.5vw,26px);border-radius:6px;scroll-margin-top:8px}
+#day fieldset{border:0;padding:0;margin:0;display:grid;gap:16px}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.hd span{display:flex;gap:6px}.hd button{padding:6px 14px}
+#st{font-size:14px;color:var(--soft);min-height:22px;margin-bottom:8px}
+label,.lb{display:block;font-weight:700;margin-bottom:4px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.three input{font-size:24px;font-weight:700;text-align:center}
+.row{display:flex;gap:8px;align-items:center}.row button{flex:none}
+#todos{list-style:none;margin:0;padding:0}#todos li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+#todos label{flex:1;display:flex;gap:10px;align-items:center;font-weight:400;margin:0;min-height:44px;overflow-wrap:anywhere}#todos input{appearance:none;flex:none;width:30px;height:18px;min-height:0;padding:0;border:2px solid var(--red);border-radius:9px;margin:0}#todos input:checked{background:var(--lead);border-color:var(--lead)}#todos :checked+span{text-decoration:line-through;color:var(--soft)}#todos button{border:0;background:none;padding:6px 10px;color:var(--soft)}
+#move{margin-top:8px}textarea{min-height:110px;resize:vertical;display:block}
+</style>
+<section class="band" id="top"><header><h1>考古題衝刺紀錄</h1><p>12/25 – 1/25，點日期就能填寫</p></header>
+<div id="work"><div id="cal"></div>
+<div id="day"><div class="hd"><h2 id="ttl"></h2><span><button id="prev" aria-label="前一天">‹</button><button id="now">今天</button><button id="next" aria-label="後一天">›</button></span></div>
+<p id="st" role="status">讀取紀錄中…</p>
+<fieldset id="fs" disabled>
+<div><label for="newpaper">今天寫哪份考古題</label><div id="ptags" class="tags"></div><form id="addp" class="row"><input id="newpaper" list="papers" maxlength="60" placeholder="例如：113交大" autocomplete="off"><button>加入</button></form><datalist id="papers"></datalist></div>
+<div><div class="lb">今天要做的事</div><ul id="todos"></ul><form id="add" class="row" style="margin-top:8px"><input id="newtodo" aria-label="新增待辦" maxlength="200" placeholder="新增一件事" autocomplete="off"><button>加入</button></form><button id="move" type="button" hidden>未完成的移到隔天</button></div>
+<div><div class="lb">成績（滿分 100）</div><div class="three"><div><label for="math">數學</label><input id="math" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="soft">軟體</label><input id="soft" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="hard">硬體</label><input id="hard" type="number" inputmode="decimal" min="0" max="100" step="any"></div></div></div>
+<div><label for="hours">唸書時間（小時）</label><div class="row"><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="any"><button type="button" data-m="-0.5">−30 分</button><button type="button" data-m="0.5">+30 分</button></div></div>
+<div><label for="memo">備忘錄</label><textarea id="memo" maxlength="5000" placeholder="錯在哪、明天要注意什麼"></textarea></div>
+</fieldset></div></div></section>
+<style>
+#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;margin-top:18px}#charts h3{font-size:18px}#charts p{color:var(--soft);font-size:14px}#charts p b{font-size:34px;color:var(--ink);line-height:1.2;margin-right:6px}
+svg{display:block;width:100%;height:170px}svg text{font-size:13px;fill:var(--soft)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:4px;font-size:14px;z-index:5}
+</style>
+<section class="band"><h2>三科成績走勢</h2><div id="charts"></div><div id="tip" hidden></div></section>
+<style>
+#log{padding-top:8px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{font-size:14px;color:var(--soft);white-space:nowrap}td.n{white-space:pre-wrap}
+td button{padding:4px 12px;white-space:nowrap}#none{color:var(--soft);margin-top:10px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);flex:0 0 5em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<section class="band" id="log"><h2>全部紀錄</h2><p id="none">填好第一天後，這裡會列出每天的紀錄。</p><table class="stack" id="tb" hidden><thead><tr><th>日期<th>考古題<th>待辦<th>數學<th>軟體<th>硬體<th>時間<th>備忘錄</tr></thead><tbody></tbody></table>
+<h2 style="margin-top:36px">備份</h2><p id="bk" role="status" style="margin:6px 0 12px">紀錄只存在這台裝置的這個瀏覽器裡，建議每週匯出一次。</p><div class="row" style="flex-wrap:wrap"><button id="exp">匯出備份</button><button id="imp">匯入備份</button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
+<script>
+{
+const K='exam-days',SEED={"2026-12-25": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-28": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-29": {"paper": "補習 資結", "todos": [{"t": "補習班：資料結構", "done": false}]}, "2026-12-31": {"paper": "補習 數學", "todos": [{"t": "補習班：數學", "done": false}]}, "2026-12-26": {"paper": "105交大"}, "2026-12-27": {"paper": "106交大"}, "2026-12-30": {"paper": "107交大"}, "2027-01-01": {"paper": "107中央"}, "2027-01-02": {"paper": "108交大"}, "2027-01-03": {"paper": "107成大"}, "2027-01-04": {"paper": "107台大"}, "2027-01-05": {"paper": "109交大"}, "2027-01-06": {"paper": "108中央"}, "2027-01-07": {"paper": "108成大"}, "2027-01-08": {"paper": "108台大"}, "2027-01-09": {"paper": "110交大"}, "2027-01-10": {"paper": "111交大"}, "2027-01-11": {"paper": "109中央、109成大"}, "2027-01-12": {"paper": "109台大、110中央"}, "2027-01-13": {"paper": "110成大、110台大"}, "2027-01-14": {"paper": "111中央、111成大"}, "2027-01-15": {"paper": "111台大、112中央"}, "2027-01-16": {"paper": "112交大、112成大"}, "2027-01-17": {"paper": "113交大、112台大"}, "2027-01-18": {"paper": "113中央、113成大"}, "2027-01-19": {"paper": "113台大、114中央"}, "2027-01-20": {"paper": "114成大、114台大"}, "2027-01-21": {"paper": "115成大"}, "2027-01-22": {"paper": "115台大"}, "2027-01-23": {"paper": "114交大"}, "2027-01-24": {"paper": "115中央"}, "2027-01-25": {"paper": "115交大"}};
+const read=()=>{const v=localStorage.getItem(K);return v?JSON.parse(v):structuredClone(SEED)},subs=[];
+const snap=d=>({metadata:{fromCache:false},docs:Object.entries(d).map(([id,x])=>({id,data:()=>x}))});
+const write=d=>{localStorage.setItem(K,JSON.stringify(d));subs.forEach(f=>f(snap(d)))};
+window.claude={use:async()=>({doc:p=>({set:async v=>{const d=read();d[p.slice(5)]=v;write(d)}}),collection:()=>({onSnapshot:(f,e)=>{subs.push(f);try{f(snap(read()))}catch(x){e(x)}}})})};
+addEventListener('storage',e=>{if(e.key===K)subs.forEach(f=>f(snap(read())))});
+const $=i=>document.getElementById(i),say=t=>$('bk').textContent=t;
+$('exp').onclick=async()=>{const n=new Date(),name=`exam-backup-${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}.json`,f=new File([JSON.stringify(read())],name,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});say('已匯出備份')}catch(e){if(e.name!=='AbortError')say('匯出失敗，請再試一次')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('已匯出備份')};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),k=Object.keys(d);
+  if(!k.length||!k.every(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&d[x]&&typeof d[x]==='object'))throw 0;
+  write({...read(),...d});say(`已匯入 ${k.length} 天的紀錄，同一天以備份檔為準`)}catch{say('這個檔案不是備份檔，沒有匯入任何內容')}};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const days=Array.from({length:32},(_,i)=>key(new Date(2026,11,25+i)));
+const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},md=k=>{const d=dt(k);return d.getMonth()+1+'/'+d.getDate()},wk=k=>'日一二三四五六'[dt(k).getDay()];
+const today=()=>key(new Date()),subj=[['math','數學'],['soft','軟體'],['hard','硬體']],num=v=>typeof v==='number'&&isFinite(v);
+const split=p=>String(p||'').split(/[、，,\n]+|\s+(?=\d)/).map(x=>x.trim()).filter(Boolean),tone=t=>/補習/.test(t)?'':/交大/.test(t)?'a':/[台臺]大/.test(t)?'b':/成大/.test(t)?'c':/中央/.test(t)?'d':'';
+const tag=t=>`<span class="tag ${tone(t)}">${esc(t)}</span>`;
+const mini=t=>`<span class="tag ${tone(t)}">${esc(t).replace(/(交|台|臺|成)大$/,'$1<span class="x">大</span>').replace(/中央$/,'中<span class="x">央</span>').replace(/^補習\s*(?=.)/,'<span class="x">補習&nbsp;</span>')}</span>`;
+const LS='exam-pending';let patch={};try{patch=JSON.parse(localStorage.getItem(LS))||{}}catch{}
+let remote={},db=null,loaded=false,busy={},timer={},retry={};
+let sel=days.includes(today())?today():days[0];
+try{const h=sessionStorage.getItem('exam-day');if(days.includes(h))sel=h}catch{}
+const get=k=>({...remote[k],...patch[k]}),todos=k=>{const t=get(k).todos;return Array.isArray(t)?t:[]};
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(patch))}catch{}};
+const say=t=>{if($('st').textContent!==t)$('st').textContent=t};
+function change(k,f){patch[k]={...patch[k],...f};keep();say(db?'儲存中…':'尚未連線，先暫存在這台裝置');clearTimeout(timer[k]);timer[k]=setTimeout(()=>save(k),600);view()}
+async function save(k){
+  if(!db||!loaded||!patch[k])return;
+  if(busy[k]){clearTimeout(timer[k]);timer[k]=setTimeout(()=>save(k),400);return}
+  busy[k]=1;const sent={...patch[k]},doc=get(k);
+  try{await db.doc('days/'+k).set(doc);remote[k]=doc;retry[k]=0;
+    const p=patch[k]||{};for(const f in sent)if(JSON.stringify(p[f])===JSON.stringify(sent[f]))delete p[f];
+    if(!Object.keys(p).length)delete patch[k];keep();say(Object.keys(patch).length?'儲存中…':'已儲存')
+  }catch(e){console.warn(e);say('還沒存成功，內容已暫存在這台裝置，會自動重試');retry[k]=(retry[k]||0)+1;if(retry[k]<6)timer[k]=setTimeout(()=>save(k),4000*retry[k])}
+  busy[k]=0}
+function cal(){
+  const t=today(),left=Math.round((dt(days[31])-dt(t))/864e5),sum=days.reduce((a,k)=>a+(+get(k).hours||0),0);
+  $('cal').innerHTML=[...'日一二三四五六'].map(w=>`<div class="w">${w}</div>`).join('')+`<div class="fact" style="grid-column:span 5">${left>0?`到 1/25 還有<br><strong>${left} 天</strong>`:left===0?'<strong>今天 1/25</strong>':'<strong>完成了</strong>'}</div>`+
+  days.map(k=>{const g=get(k),h=+g.hours||0;return`<button data-k="${k}" class="${k===t?'today':''}" aria-pressed="${k===sel}" aria-label="${md(k)} 星期${wk(k)}${g.paper?'，'+esc(g.paper):''}${h?'，'+h+' 小時':''}"><b>${k.endsWith('-01')||k===days[0]?md(k):dt(k).getDate()}</b><span class="tags">${split(g.paper).map(mini).join('')}</span><span class="dots">${'<i></i>'.repeat(Math.min(14,Math.ceil(h)))}</span></button>`}).join('')+
+  `<div class="fact" style="grid-column:span 5">累計唸書<br><strong>${+sum.toFixed(1)} 小時</strong></div>`}
+function fill(force){
+  const g=get(sel);$('ttl').textContent=`${md(sel)}（${wk(sel)}）`;
+  for(const f of['math','soft','hard','hours','memo']){const e=$(f),v=g[f]==null?'':String(g[f]);if((force||e!==document.activeElement)&&e.value!==v)e.value=v}
+  const ph=split(g.paper).map((t,i)=>`<span class="tag ${tone(t)}">${esc(t)}<button type="button" data-p="${i}" aria-label="移除 ${esc(t)}">×</button></span>`).join('');if($('ptags').dataset.h!==ph){$('ptags').innerHTML=ph;$('ptags').dataset.h=ph}
+  const l=todos(sel),h=l.map((x,i)=>`<li><label><input type="checkbox" id="t${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label><button type="button" data-x="${i}" aria-label="刪除 ${esc(x.t)}">刪除</button></li>`).join('');
+  if($('todos').dataset.h!==h){const a=document.activeElement?.id;$('todos').innerHTML=h;$('todos').dataset.h=h;if(/^t\d+$/.test(a))$(a)?.focus()}
+  $('move').hidden=sel===days[31]||!l.some(x=>!x.done);$('prev').disabled=sel===days[0];$('next').disabled=sel===days[31];$('now').disabled=!days.includes(today());
+  $('papers').innerHTML=[...new Set(days.flatMap(k=>split(get(k).paper)))].map(p=>`<option value="${esc(p)}">`).join('')}
+$('charts').innerHTML=subj.map(([f,n])=>`<div><h3>${n}</h3><p id="s-${f}"></p><svg id="c-${f}" role="img" aria-label="${n}每日成績"></svg></div>`).join('');
+function draw(){for(const[f]of subj){
+  const s=$('c-'+f),W=s.clientWidth||300,H=170,x=i=>32+i*(W-46)/31,y=v=>12+(100-v)*(H-42)/100;
+  const p=days.map((k,i)=>[i,get(k)[f],k]).filter(a=>num(a[1])),avg=p.reduce((a,b)=>a+b[1],0)/p.length;
+  $('s-'+f).innerHTML=p.length?`<b>${+avg.toFixed(1)}</b>平均，最近一次 ${p.at(-1)[1]} 分`:'<b>–</b>還沒有成績';
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  s.innerHTML=[0,50,100].map(v=>`<line x1="32" x2="${W-14}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="25" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,10,20,31].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i===31?'end':i?'middle':'start'}">${md(days[i])}</text>`).join('')+
+  `<polyline fill="none" stroke="var(--red)" stroke-width="2" points="${p.map(a=>x(a[0])+','+y(a[1])).join(' ')}"/>`+p.map(a=>`<circle cx="${x(a[0])}" cy="${y(a[1])}" r="5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  s.onpointermove=s.onpointerdown=e=>{if(!p.length)return;const r=s.getBoundingClientRect(),m=p.reduce((a,b)=>Math.abs(x(b[0])-(e.clientX-r.left))<Math.abs(x(a[0])-(e.clientX-r.left))?b:a),t=$('tip');t.hidden=false;t.textContent=`${md(m[2])}　${m[1]} 分`;t.style.left=Math.max(8,Math.min(innerWidth-110,r.left+x(m[0])-45))+'px';t.style.top=r.top+y(m[1])-40+'px'};
+  s.onpointerleave=()=>$('tip').hidden=true}}
+function log(){
+  const r=days.filter(k=>{const g=get(k);return g.paper||g.memo||+g.hours||todos(k).length||subj.some(([f])=>num(g[f]))});
+  $('none').hidden=!!r.length;$('tb').hidden=!r.length;
+  const c=(l,v,q='')=>`<td data-l="${l}"${q}>${v==null?'':esc(v)}</td>`;
+  $('tb').tBodies[0].innerHTML=r.map(k=>{const g=get(k),t=todos(k);return`<tr><td data-l="日期"><button data-k="${k}">${md(k)}（${wk(k)}）</button></td>`+`<td data-l="考古題">${g.paper?`<div class="tags">${split(g.paper).map(tag).join('')}</div>`:''}</td>`+c('待辦',t.length?`${t.filter(x=>x.done).length}/${t.length}`:'')+subj.map(([f,n])=>c(n,g[f])).join('')+c('時間',+g.hours?g.hours+' 小時':'')+c('備忘錄',g.memo,' class="n"')+'</tr>'}).join('')}
+function view(force){cal();fill(force);draw();log()}
+function go(k,scroll){if(!days.includes(k))return;sel=k;try{sessionStorage.setItem('exam-day',k)}catch{}view(true);if(scroll)$('day').scrollIntoView({block:'start'})}
+$('cal').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;go(k,innerWidth<960);$('cal').querySelector(`[data-k="${k}"]`).focus({preventScroll:true})}};
+$('tb').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k,true)};
+$('prev').onclick=()=>go(days[days.indexOf(sel)-1]);$('next').onclick=()=>go(days[days.indexOf(sel)+1]);$('now').onclick=()=>go(today());
+$('memo').oninput=e=>change(sel,{memo:e.target.value});
+const addp=()=>{const n=split($('newpaper').value);$('newpaper').value='';if(n.length)change(sel,{paper:[...new Set([...split(get(sel).paper),...n])].join('、')})};
+$('addp').onsubmit=e=>{e.preventDefault();addp()};$('newpaper').onchange=addp;
+$('ptags').onclick=e=>{const i=e.target.dataset.p;if(i!=null)change(sel,{paper:split(get(sel).paper).filter((_,j)=>j!=i).join('、')})};
+for(const f of['math','soft','hard','hours']){$(f).oninput=e=>{const v=e.target.value;change(sel,{[f]:v===''?null:Math.max(0,Math.min(f==='hours'?24:100,+v))})};$(f).onblur=()=>fill()}
+$('fs').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)change(sel,{hours:Math.max(0,Math.min(24,(+get(sel).hours||0)+ +m))})});
+$('add').onsubmit=e=>{e.preventDefault();const t=$('newtodo').value.trim();if(t){$('newtodo').value='';change(sel,{todos:[...todos(sel),{t,done:false}]})}};
+$('todos').onchange=e=>{const i=+e.target.id.slice(1);change(sel,{todos:todos(sel).map((x,j)=>j===i?{...x,done:e.target.checked}:x)})};
+$('todos').onclick=e=>{const i=e.target.dataset.x;if(i!=null)change(sel,{todos:todos(sel).filter((_,j)=>j!=i)})};
+$('move').onclick=()=>{const n=days[days.indexOf(sel)+1],l=todos(sel);change(n,{todos:[...todos(n),...l.filter(x=>!x.done)]});change(sel,{todos:l.filter(x=>x.done)})};
+const ro=new ResizeObserver(draw);ro.observe($('charts'));
+addEventListener('online',()=>Object.keys(patch).forEach(save));
+view(true);
+(async()=>{
+  const slow=setTimeout(()=>{if(!loaded)say('連線比較慢，還在讀取…')},10000);
+  try{db=await window.claude?.use('db')}catch{}
+  if(!db){clearTimeout(slow);$('fs').disabled=false;say('無法連到雲端，內容只會暫存在這台裝置');return}
+  db.collection('days').onSnapshot(s=>{
+    const r={};s.docs.forEach(d=>{r[d.id]=d.data()});for(const k in busy)if(busy[k]&&remote[k])r[k]=remote[k];remote=r;
+    if(!s.metadata?.fromCache&&!loaded){loaded=true;clearTimeout(slow);$('fs').disabled=false;say('會自動儲存');Object.keys(patch).forEach(save)}
+    view()},e=>{console.warn(e);clearTimeout(slow);say('讀取失敗，請重新整理頁面')})
+})();
+}
+</script></body></html>
