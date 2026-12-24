@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>考古題衝刺紀錄</title>
-<meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="考古題"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111111"><meta name="robots" content="noindex"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="考古題"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1216);--ink:light-dark(#2a1118,#fbeaef);--soft:light-dark(#75505b,#cfa9b4);--band:light-dark(#f8bccb,#571f33);--cell:light-dark(#fff,#2b181f);--line:light-dark(#e3a5b5,#75404f);--red:light-dark(#c4124a,#ff7fa3);--on:light-dark(#fff,#2a1118);--lead:light-dark(#3b3437,#efe0e4)}
+:root{color-scheme:light dark;--bg:light-dark(#ececec,#1b1b1b);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#5a5a5a,#b5b5b5);--band:light-dark(#111,#050505);--cell:light-dark(#fff,#2d2d2d);--card:light-dark(#fff,#262626);--line:light-dark(#c9c9c9,#505050);--red:light-dark(#111,#fff);--on:light-dark(#fff,#111);--lead:light-dark(#111,#f4f4f4);--edge:light-dark(#a9a9a9,#5a5a5a);--key:light-dark(#8f8f8f,#666)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -62,6 +62,34 @@ td button{padding:4px 12px;white-space:nowrap}#none{color:var(--soft);margin-top
 </style>
 <section class="band" id="log"><h2>全部紀錄</h2><p id="none">填好第一天後，這裡會列出每天的紀錄。</p><table class="stack" id="tb" hidden><thead><tr><th>日期<th>考古題<th>待辦<th>數學<th>軟體<th>硬體<th>時間<th>備忘錄</tr></thead><tbody></tbody></table>
 <h2 style="margin-top:36px">備份</h2><p id="bk" role="status" style="margin:6px 0 12px">紀錄只存在這台裝置的這個瀏覽器裡，建議每週匯出一次。</p><div class="row" style="flex-wrap:wrap"><button id="exp">匯出備份</button><button id="imp">匯入備份</button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
+<style>
+/* 黑白立體外觀：只影響樣式，不影響資料 */
+button{box-shadow:0 3px 0 var(--edge);transition:transform .12s,box-shadow .12s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--edge)}button:disabled{box-shadow:none}
+input:not([type=checkbox]),textarea{border-width:1.5px;box-shadow:inset 0 3px 5px light-dark(#0002,#0007)}
+input:focus,textarea:focus{border-color:var(--ink)}
+#top{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding-bottom:clamp(36px,5vw,60px);background:radial-gradient(circle,#ffffff2e 1.6px,transparent 2px) 0 0/16px 16px,linear-gradient(160deg,#3a3a3a,var(--band) 60%)}
+#top::before{content:"";position:absolute;z-index:-1;width:min(620px,90vw);aspect-ratio:1;border-radius:50%;right:-160px;top:-240px;background:linear-gradient(200deg,#777,#2a2a2a 70%);box-shadow:0 30px 60px #000a}
+h1{font-size:clamp(36px,6.4vw,60px);text-shadow:1px 1px 0 #9a9a9a,2px 2px 0 #8a8a8a,3px 3px 0 #7a7a7a,4px 4px 0 #6a6a6a,5px 5px 0 #555,8px 12px 14px #000a}
+#cal{gap:9px 6px}#cal button{color:var(--ink);border:0;border-radius:9px;background:linear-gradient(light-dark(#fff,#3a3a3a),light-dark(#ededed,#272727));box-shadow:0 5px 0 var(--key),0 10px 12px #0009}
+#cal button b{font-weight:900}
+#cal button:active{transform:translateY(5px);box-shadow:0 0 0 var(--key)}
+#cal button[aria-pressed=true]{background:linear-gradient(#333,#000);color:#fff;transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 9px 0 2px #8f8f8f,0 18px 18px #000c}
+#cal [aria-pressed=true] .dots i{background:#fff}#cal :focus-visible{outline:3px dashed #fff;outline-offset:5px}
+#cal .tag{box-shadow:0 1px 2px #0005}
+.fact strong{font-size:clamp(28px,5vw,46px);line-height:1.1;text-shadow:3px 3px 0 #666}
+#day{position:relative;color:var(--ink);background:var(--card);border-radius:14px;margin:0 12px 14px 0;box-shadow:6px 7px 0 -1px #cfcfcf,7px 8px 0 #777,12px 14px 0 -1px #9b9b9b,13px 15px 0 #555,18px 30px 36px #000b}
+#ttl{font-size:clamp(25px,7vw,32px);white-space:nowrap}.hd button{white-space:nowrap}.tag{box-shadow:0 2px 0 #0006}#ptags button{box-shadow:none}#todos button{box-shadow:none}
+#add button,#addp button{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700}
+#charts>div,#log .stack{background:var(--card);border-radius:14px;box-shadow:0 6px 0 var(--edge),0 16px 24px #0003}
+#charts{gap:24px}#charts>div{padding:18px 18px 12px;transition:transform .15s}#charts p b{font-size:46px;font-weight:900}
+@media(hover:hover){#charts>div:hover{transform:translateY(-4px)}#cal button:not([aria-pressed=true]):hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--key),0 14px 14px #0009}}
+#charts polyline{stroke-width:3;stroke-linejoin:round}#charts circle{stroke:var(--card)}
+#log h2,#log>h2{margin-top:0}#log .stack{border-collapse:separate;border-spacing:0;overflow:hidden}#log .stack th{background:#111;color:#fff}#log .stack :is(th,td):first-child{padding-left:16px}#log .stack tbody tr:last-child td{border-bottom:0}
+@media(max-width:700px){#log .stack{display:block}#log .stack[hidden]{display:none}#log .stack tbody{display:block}#log .stack tr{padding:14px 16px}#log .stack td:first-child{padding-left:0}#log .stack tr:last-child{border:0}}
+@media(max-width:600px){#cal{gap:8px 4px}#cal button{border-radius:7px}}
+@media(prefers-reduced-motion:reduce){button,#charts>div{transition:none!important}}
+</style>
 <script>
 {
 const K='exam-days',SEED={"2026-12-25": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-28": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-29": {"paper": "補習 資結", "todos": [{"t": "補習班：資料結構", "done": false}]}, "2026-12-31": {"paper": "補習 數學", "todos": [{"t": "補習班：數學", "done": false}]}, "2026-12-26": {"paper": "105交大"}, "2026-12-27": {"paper": "106交大"}, "2026-12-30": {"paper": "107交大"}, "2027-01-01": {"paper": "107中央"}, "2027-01-02": {"paper": "108交大"}, "2027-01-03": {"paper": "107成大"}, "2027-01-04": {"paper": "107台大"}, "2027-01-05": {"paper": "109交大"}, "2027-01-06": {"paper": "108中央"}, "2027-01-07": {"paper": "108成大"}, "2027-01-08": {"paper": "108台大"}, "2027-01-09": {"paper": "110交大"}, "2027-01-10": {"paper": "111交大"}, "2027-01-11": {"paper": "109中央、109成大"}, "2027-01-12": {"paper": "109台大、110中央"}, "2027-01-13": {"paper": "110成大、110台大"}, "2027-01-14": {"paper": "111中央、111成大"}, "2027-01-15": {"paper": "111台大、112中央"}, "2027-01-16": {"paper": "112交大、112成大"}, "2027-01-17": {"paper": "113交大、112台大"}, "2027-01-18": {"paper": "113中央、113成大"}, "2027-01-19": {"paper": "113台大、114中央"}, "2027-01-20": {"paper": "114成大、114台大"}, "2027-01-21": {"paper": "115成大"}, "2027-01-22": {"paper": "115台大"}, "2027-01-23": {"paper": "114交大"}, "2027-01-24": {"paper": "115中央"}, "2027-01-25": {"paper": "115交大"}};
