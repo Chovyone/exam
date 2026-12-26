@@ -45,7 +45,7 @@ label,.lb{display:block;font-weight:700;margin-bottom:4px}.three{display:grid;gr
 <fieldset id="fs" disabled>
 <div><label for="newpaper">今天寫哪份考古題</label><div id="ptags" class="tags"></div><form id="addp" class="row"><input id="newpaper" list="papers" maxlength="60" placeholder="例如：113交大" autocomplete="off"><button>加入</button></form><datalist id="papers"></datalist></div>
 <div><div class="lb">今天要做的事</div><ul id="todos"></ul><form id="add" class="row" style="margin-top:8px"><input id="newtodo" aria-label="新增待辦" maxlength="200" placeholder="新增一件事" autocomplete="off"><button>加入</button></form><button id="move" type="button" hidden>未完成的移到隔天</button></div>
-<div><div class="lb">成績（滿分 100）</div><div class="three"><div><label for="math">數學</label><input id="math" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="soft">軟體</label><input id="soft" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="hard">硬體</label><input id="hard" type="number" inputmode="decimal" min="0" max="100" step="any"></div></div></div>
+<div><div class="lb">成績（每科滿分 100）<span id="s1"></span></div><div class="three"><div><label for="math">數學</label><input id="math" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="soft">軟體</label><input id="soft" type="number" inputmode="decimal" min="0" max="100" step="any"></div><div><label for="hard">硬體</label><input id="hard" type="number" inputmode="decimal" min="0" max="100" step="any"></div></div><div id="more"></div><div id="cmp" aria-live="polite"></div></div>
 <div><label for="hours">唸書時間（小時）</label><div class="row"><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="any"><button type="button" data-m="-0.5">−30 分</button><button type="button" data-m="0.5">+30 分</button></div></div>
 <div><label for="memo">備忘錄</label><textarea id="memo" maxlength="5000" placeholder="錯在哪、明天要注意什麼"></textarea></div>
 </fieldset></div></div></section>
@@ -56,12 +56,27 @@ svg{display:block;width:100%;height:170px}svg text{font-size:13px;fill:var(--sof
 </style>
 <section class="band"><h2>三科成績走勢</h2><div id="charts"></div><div id="tip" hidden></div></section>
 <style>
+#s1:not(:empty)::before{content:"　"}#more .lb{margin-top:14px}
+#cmp{display:grid;gap:8px;margin-top:12px}#cmp:empty,#more:empty{display:none}#cmp>div{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+.cr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.cr .v{margin-left:auto;font-weight:900;font-size:20px}
+.lv{display:inline-block;border-radius:12px;padding:1px 10px;font-size:14px;font-weight:700;color:#fff;background:#5d5257;white-space:nowrap}.lv.s{background:#1d7a3c}.lv.p{background:#8a5a00}.lv.w{background:#b0440a}.lv.l{background:#b3261e}
+.bar{position:relative;height:12px;margin:10px 0 6px;border-radius:6px;background:var(--line);overflow:visible}.bar u{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--soft)}.bar i{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink)}.bar i.b{width:0;border-left:3px dotted var(--ink);background:none}
+.bar b{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+.sm{font-size:14px;color:var(--soft)}
+#std{padding-top:8px}#std header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0}#std select{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--cell)}#std header label{display:flex;align-items:center;gap:8px;margin:0}
+#std header button[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}#std header span{display:flex;gap:8px}
+#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}#rows>div{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 5px 0 var(--edge),0 12px 18px #0002}
+#rows .cr button{box-shadow:none;padding:4px 12px}
+</style>
+<section class="band" id="std"><h2>正備取比較</h2><header><label for="grp">交大組別<select id="grp"></select></label><span><button type="button" id="f1" aria-pressed="true">有成績的</button><button type="button" id="f2" aria-pressed="false">全部</button></span></header><p id="sum" class="sm"></p><div id="rows"></div>
+<p class="sm" style="margin-top:18px">分數是各科加權平均。實線是最低正取，虛線是最低備取，圓點是你的分數。比正取高 5 分以上算「安全」，這 5 分是自訂的緩衝。台大、成大、中央都用資工組。標準取自你提供的 104–115 正備取分數表，不是各校官方公告。</p></section>
+<style>
 #log{padding-top:8px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{font-size:14px;color:var(--soft);white-space:nowrap}td.n{white-space:pre-wrap}
 td button{padding:4px 12px;white-space:nowrap}#none{color:var(--soft);margin-top:10px}
 @media(max-width:700px){.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);flex:0 0 5em;color:var(--soft)}.stack td:empty{display:none}}
 </style>
 <section class="band" id="log"><h2>全部紀錄</h2><p id="none">填好第一天後，這裡會列出每天的紀錄。</p><table class="stack" id="tb" hidden><thead><tr><th>日期<th>考古題<th>待辦<th>數學<th>軟體<th>硬體<th>時間<th>備忘錄</tr></thead><tbody></tbody></table>
-<h2 style="margin-top:36px">備份</h2><p id="bk" role="status" style="margin:6px 0 12px">紀錄只存在這台裝置的這個瀏覽器裡，建議每週匯出一次。</p><div class="row" style="flex-wrap:wrap"><button id="exp">匯出備份</button><button id="imp">匯入備份</button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
+<h2 style="margin-top:36px">備份</h2><p id="bk" role="status" style="margin:6px 0 12px">紀錄存在這台裝置的瀏覽器裡，開啟同步後雲端也有一份。建議每週匯出一次。</p><div class="row" style="flex-wrap:wrap"><button id="exp">匯出備份</button><button id="imp">匯入備份</button><input type="file" id="file" accept=".json,application/json" hidden></div></section>
 <style>
 /* 黑白立體外觀：只影響樣式，不影響資料 */
 button{box-shadow:0 3px 0 var(--edge);transition:transform .12s,box-shadow .12s}
@@ -92,7 +107,7 @@ h1{font-size:clamp(36px,6.4vw,60px);text-shadow:1px 1px 0 #9a9a9a,2px 2px 0 #8a8
 </style>
 <script>
 {
-const K='exam-days',SEED={"2026-12-25": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-28": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-29": {"paper": "補習 資結", "todos": [{"t": "補習班：資料結構", "done": false}]}, "2026-12-31": {"paper": "補習 數學", "todos": [{"t": "補習班：數學", "done": false}]}, "2026-12-26": {"paper": "105交大"}, "2026-12-27": {"paper": "106交大"}, "2026-12-30": {"paper": "107交大"}, "2027-01-01": {"paper": "107中央"}, "2027-01-02": {"paper": "108交大"}, "2027-01-03": {"paper": "107成大"}, "2027-01-04": {"paper": "107台大"}, "2027-01-05": {"paper": "109交大"}, "2027-01-06": {"paper": "108中央"}, "2027-01-07": {"paper": "108成大"}, "2027-01-08": {"paper": "108台大"}, "2027-01-09": {"paper": "110交大"}, "2027-01-10": {"paper": "111交大"}, "2027-01-11": {"paper": "109中央、109成大"}, "2027-01-12": {"paper": "109台大、110中央"}, "2027-01-13": {"paper": "110成大、110台大"}, "2027-01-14": {"paper": "111中央、111成大"}, "2027-01-15": {"paper": "111台大、112中央"}, "2027-01-16": {"paper": "112交大、112成大"}, "2027-01-17": {"paper": "113交大、112台大"}, "2027-01-18": {"paper": "113中央、113成大"}, "2027-01-19": {"paper": "113台大、114中央"}, "2027-01-20": {"paper": "114成大、114台大"}, "2027-01-21": {"paper": "115成大"}, "2027-01-22": {"paper": "115台大"}, "2027-01-23": {"paper": "114交大"}, "2027-01-24": {"paper": "115中央"}, "2027-01-25": {"paper": "115交大"}};
+const K='exam-days',SEED={"2026-12-25": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機結構", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-28": {"paper": "補習 計結、補習 OS", "todos": [{"t": "補習班：計算機組織", "done": false}, {"t": "補習班：作業系統", "done": false}]}, "2026-12-29": {"paper": "補習 資結", "todos": [{"t": "補習班：資料結構", "done": false}]}, "2026-12-31": {"paper": "補習 OS", "todos": [{"t": "補習班：作業系統", "done": false}]}, "2026-12-26": {"paper": "105交大"}, "2026-12-27": {"paper": "106交大"}, "2026-12-30": {"paper": "補習 數學", "todos": [{"t": "補習班：數學", "done": false}]}, "2027-01-01": {"paper": "107交大"}, "2027-01-02": {"paper": "108交大"}, "2027-01-03": {"paper": "107成大"}, "2027-01-04": {"paper": "107台大、107中央"}, "2027-01-05": {"paper": "109交大"}, "2027-01-06": {"paper": "108中央"}, "2027-01-07": {"paper": "108成大"}, "2027-01-08": {"paper": "108台大"}, "2027-01-09": {"paper": "110交大"}, "2027-01-10": {"paper": "111交大"}, "2027-01-11": {"paper": "109中央、109成大"}, "2027-01-12": {"paper": "109台大、110中央"}, "2027-01-13": {"paper": "110成大、110台大"}, "2027-01-14": {"paper": "111中央、111成大"}, "2027-01-15": {"paper": "111台大、112中央"}, "2027-01-16": {"paper": "112交大、112成大"}, "2027-01-17": {"paper": "113交大、112台大"}, "2027-01-18": {"paper": "113中央、113成大"}, "2027-01-19": {"paper": "113台大、114中央"}, "2027-01-20": {"paper": "114成大、114台大"}, "2027-01-21": {"paper": "115成大"}, "2027-01-22": {"paper": "115台大"}, "2027-01-23": {"paper": "114交大"}, "2027-01-24": {"paper": "115中央"}, "2027-01-25": {"paper": "115交大"}};
 const read=()=>{const v=localStorage.getItem(K);return v?JSON.parse(v):structuredClone(SEED)},subs=[];
 const snap=d=>({metadata:{fromCache:false},docs:Object.entries(d).map(([id,x])=>({id,data:()=>x}))});
 const write=d=>{localStorage.setItem(K,JSON.stringify(d));subs.forEach(f=>f(snap(d)))};
@@ -118,6 +133,46 @@ const today=()=>key(new Date()),subj=[['math','數學'],['soft','軟體'],['hard
 const split=p=>String(p||'').split(/[、，,\n]+|\s+(?=\d)/).map(x=>x.trim()).filter(Boolean),tone=t=>/補習/.test(t)?'':/交大/.test(t)?'a':/[台臺]大/.test(t)?'b':/成大/.test(t)?'c':/中央/.test(t)?'d':'';
 const tag=t=>`<span class="tag ${tone(t)}">${esc(t)}</span>`;
 const mini=t=>`<span class="tag ${tone(t)}">${esc(t).replace(/(交|台|臺|成)大$/,'$1<span class="x">大</span>').replace(/中央$/,'中<span class="x">央</span>').replace(/^補習\s*(?=.)/,'<span class="x">補習&nbsp;</span>')}</span>`;
+// 正備取標準：年度由 115 往 105 排，數字是加權總分，'-' 代表沒有資料
+const STD={交大:{
+資甲:['215 227.5 168 222.5 177.8 178.2 169 173 186 184 165','175 172.5 124.5 165 133 133.6 >102 134 >=155 133 >=122',y=>y>=112?[1,1.5,1.5]:y>=110?[.8,1.2,1.2]:[1,1,1]],
+網工:['154 164 118 160 157.5 152.5 164 160 178 174 >145','130 131 94 126 - 121.5 - 132 - - -',()=>[1,1,1]],
+多媒:['125 105 88 109 109.5 110 113 115 130.5 118 102','103 82 71 83 - 87 - <=93 - - -',()=>[1,1,0]],
+數據:['135.8 111.4 93.6 117 119.8 108.5 114 115 - - -','110.8 85 73.4 89 - 87 - <=93 - - -',y=>y>=111?[1.2,1,0]:[1,1,0]],
+資安甲:['170.5 196 - 185 184.5 181.5 - - - - -','146 151 - - - 140 - - - - -',y=>y>=113?[1,1,1.5]:[1,1.5,1]],
+資安乙:['151 161 - 159 156.25 150.5 - - - - -','128 122 - - - 119 - - - - -',()=>[1,1,1]]},
+台大:{資工:['221.2 191 159.6 228.1 253.2 204.7 167.8 183 177 149.2 162','209 179.8 147.7 - - - - - - - -',()=>[1,1,1]]},
+成大:{資工:['185 205 179 195 180 130 166 195 205 197 160','145 168 119 120 135 >=100 107 154 165 >=160 -',()=>[1,1,1]]},
+中央:{資工:['199 167 182 164 183 167 210 215 205 191 >=213','157 130 143 115 120 >119.5 132 140 - >=133 -',()=>[1,1,1]]}};
+const KG='exam-compare';let grp='資甲',only=true;try{const g=localStorage.getItem(KG);if(STD.交大[g])grp=g}catch{}
+const r1=v=>Math.round(v*10+1e-6)/10;
+const cut=(t,w)=>{const m=/^([<>]=?)?([\d.]+)$/.exec(t);return m&&{total:+m[2],avg:+m[2]/w,op:m[1]||'',txt:(m[1]||'').replace('>=','≥').replace('<=','≤')+r1(+m[2]/w)}};
+function std(t){const m=/^(\d{3})\s*(交大|[台臺]大|成大|中央)/.exec(t);if(!m||m[1]<105||m[1]>115)return null;
+  const y=+m[1],sc=m[2].replace('臺','台'),g=sc==='交大'?grp:'資工',d=STD[sc][g],w=d[2](y),W=w.reduce((a,b)=>a+b),i=115-y;return{g:sc+g,w,W,pos:cut(d[0].split(' ')[i],W),alt:cut(d[1].split(' ')[i],W)}}
+// 第一份的成績用原本的 math／soft／hard；同一天其他份存在 more['考古題名稱']
+const papers=k=>split(get(k).paper).filter(t=>!/補習/.test(t)),more=k=>{const m=get(k).more;return m&&typeof m==='object'?m:{}};
+const marks=(k,j)=>{const t=papers(k)[j],g=j?more(k)[t]||{}:get(k);return{math:g.math,soft:g.soft,hard:g.hard}};
+function judge(d,g){
+  const miss=subj.filter(([f],i)=>d.w[i]&&!num(g[f])).map(x=>x[1]);if(miss.length)return{miss};
+  const v=subj.reduce((a,[f],i)=>a+(d.w[i]?g[f]*d.w[i]:0),0)/d.W,e=1e-9,P=d.pos,A=d.alt;
+  if(!P)return{v,t:'沒有標準',c:''};
+  if(v>=P.avg-e)return P.op?{v,t:'可能正取',c:'p'}:v>=P.avg+5-e?{v,t:'安全',c:'s'}:{v,t:'正取邊緣',c:'p'};
+  if(!A)return{v,t:'未達正取',c:'w'};
+  if(v>=A.avg-e)return{v,t:/>/.test(A.op)?'可能備取':'備取範圍',c:'w'};
+  return A.op==='<='?{v,t:'可能備取',c:'w'}:{v,t:'要加強',c:'l'}}
+function card(t,k,j,btn){
+  const d=std(t);if(!d)return'';const x=judge(d,marks(k,j)),pc=v=>Math.max(0,Math.min(100,v));
+  return`<div><div class="cr">${btn?`<button type="button" data-k="${k}">${md(k)}</button>`:''}${tag(t)}<span class="sm">${d.g}</span>${x.miss?'':`<span class="lv ${x.c}">${x.t}</span><span class="v">${r1(x.v)}</span>`}</div>`+
+  `<div class="bar" aria-hidden="true">${x.miss?'':`<u style="width:${pc(x.v)}%"></u>`}${d.alt?`<i class="b" style="left:${d.alt.avg}%"></i>`:''}${d.pos?`<i style="left:${d.pos.avg}%"></i>`:''}${x.miss?'':`<b style="left:${pc(x.v)}%"></b>`}</div>`+
+  `<div class="sm">正取 ${d.pos?d.pos.txt:'無資料'}　備取 ${d.alt?d.alt.txt:'無資料'}${x.miss?`　還沒填${x.miss.join('、')}`:d.pos?`　${x.v>=d.pos.avg?'高於':'低於'}正取 ${r1(Math.abs(x.v-d.pos.avg))} 分`:''}</div></div>`}
+function compare(){
+  const P=papers(sel);$('s1').textContent=P.length>1?P[0]:'';
+  const id=sel+P.slice(1).join('|');if($('more').dataset.id!==id){$('more').dataset.id=id;$('more').innerHTML=P.slice(1).map((t,i)=>`<div class="lb">${esc(t)}</div><div class="three">${subj.map(([f,n])=>`<div><label for="m${i+1}${f}">${n}</label><input id="m${i+1}${f}" data-j="${i+1}" data-f="${f}" type="number" inputmode="decimal" min="0" max="100" step="any"></div>`).join('')}</div>`).join('')}
+  $('more').querySelectorAll('input').forEach(e=>{const v=marks(sel,+e.dataset.j)[e.dataset.f],t=v==null?'':String(v);if(e!==document.activeElement&&e.value!==t)e.value=t});
+  $('cmp').innerHTML=P.map((t,j)=>card(t,sel,j)).join('');
+  const all=days.flatMap(k=>papers(k).map((t,j)=>({t,k,j,d:std(t)}))).filter(x=>x.d).map(x=>({...x,r:judge(x.d,marks(x.k,x.j))})),done=all.filter(x=>!x.r.miss),n={};done.forEach(x=>n[x.r.t]=(n[x.r.t]||0)+1);
+  $('sum').textContent=done.length?`${all.length} 份中已有 ${done.length} 份成績：`+Object.entries(n).map(([a,b])=>`${a} ${b}`).join('、'):`排了 ${all.length} 份考古題。把一份的成績填完，這裡就會出現比較。`;
+  $('rows').innerHTML=(only?done:all).map(x=>card(x.t,x.k,x.j,true)).join('');$('f1').setAttribute('aria-pressed',only);$('f2').setAttribute('aria-pressed',!only)}
 const LS='exam-pending';let patch={};try{patch=JSON.parse(localStorage.getItem(LS))||{}}catch{}
 let remote={},db=null,loaded=false,busy={},timer={},retry={};
 let sel=days.includes(today())?today():days[0];
@@ -151,19 +206,19 @@ function fill(force){
 $('charts').innerHTML=subj.map(([f,n])=>`<div><h3>${n}</h3><p id="s-${f}"></p><svg id="c-${f}" role="img" aria-label="${n}每日成績"></svg></div>`).join('');
 function draw(){for(const[f]of subj){
   const s=$('c-'+f),W=s.clientWidth||300,H=170,x=i=>32+i*(W-46)/31,y=v=>12+(100-v)*(H-42)/100;
-  const p=days.map((k,i)=>[i,get(k)[f],k]).filter(a=>num(a[1])),avg=p.reduce((a,b)=>a+b[1],0)/p.length;
+  const p=days.flatMap((k,i)=>[[i,get(k)[f],k,papers(k)[0]],...papers(k).slice(1).map((t,j)=>[i+.4*(j+1),marks(k,j+1)[f],k,t])]).filter(a=>num(a[1])),avg=p.reduce((a,b)=>a+b[1],0)/p.length;
   $('s-'+f).innerHTML=p.length?`<b>${+avg.toFixed(1)}</b>平均，最近一次 ${p.at(-1)[1]} 分`:'<b>–</b>還沒有成績';
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);
   s.innerHTML=[0,50,100].map(v=>`<line x1="32" x2="${W-14}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="25" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,10,20,31].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i===31?'end':i?'middle':'start'}">${md(days[i])}</text>`).join('')+
   `<polyline fill="none" stroke="var(--red)" stroke-width="2" points="${p.map(a=>x(a[0])+','+y(a[1])).join(' ')}"/>`+p.map(a=>`<circle cx="${x(a[0])}" cy="${y(a[1])}" r="5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`).join('');
-  s.onpointermove=s.onpointerdown=e=>{if(!p.length)return;const r=s.getBoundingClientRect(),m=p.reduce((a,b)=>Math.abs(x(b[0])-(e.clientX-r.left))<Math.abs(x(a[0])-(e.clientX-r.left))?b:a),t=$('tip');t.hidden=false;t.textContent=`${md(m[2])}　${m[1]} 分`;t.style.left=Math.max(8,Math.min(innerWidth-110,r.left+x(m[0])-45))+'px';t.style.top=r.top+y(m[1])-40+'px'};
+  s.onpointermove=s.onpointerdown=e=>{if(!p.length)return;const r=s.getBoundingClientRect(),m=p.reduce((a,b)=>Math.abs(x(b[0])-(e.clientX-r.left))<Math.abs(x(a[0])-(e.clientX-r.left))?b:a),t=$('tip');t.hidden=false;t.textContent=`${md(m[2])}　${m[3]?m[3]+'　':''}${m[1]} 分`;t.style.left=Math.max(8,Math.min(innerWidth-190,r.left+x(m[0])-45))+'px';t.style.top=r.top+y(m[1])-40+'px'};
   s.onpointerleave=()=>$('tip').hidden=true}}
 function log(){
-  const r=days.filter(k=>{const g=get(k);return g.paper||g.memo||+g.hours||todos(k).length||subj.some(([f])=>num(g[f]))});
+  const r=days.filter(k=>{const g=get(k);return g.paper||g.memo||+g.hours||todos(k).length||subj.some(([f])=>num(g[f]))||papers(k).some((_,j)=>subj.some(([f])=>num(marks(k,j)[f])))});
   $('none').hidden=!!r.length;$('tb').hidden=!r.length;
   const c=(l,v,q='')=>`<td data-l="${l}"${q}>${v==null?'':esc(v)}</td>`;
-  $('tb').tBodies[0].innerHTML=r.map(k=>{const g=get(k),t=todos(k);return`<tr><td data-l="日期"><button data-k="${k}">${md(k)}（${wk(k)}）</button></td>`+`<td data-l="考古題">${g.paper?`<div class="tags">${split(g.paper).map(tag).join('')}</div>`:''}</td>`+c('待辦',t.length?`${t.filter(x=>x.done).length}/${t.length}`:'')+subj.map(([f,n])=>c(n,g[f])).join('')+c('時間',+g.hours?g.hours+' 小時':'')+c('備忘錄',g.memo,' class="n"')+'</tr>'}).join('')}
-function view(force){cal();fill(force);draw();log()}
+  $('tb').tBodies[0].innerHTML=r.map(k=>{const g=get(k),t=todos(k);return`<tr><td data-l="日期"><button data-k="${k}">${md(k)}（${wk(k)}）</button></td>`+`<td data-l="考古題">${g.paper?`<div class="tags">${split(g.paper).map(tag).join('')}</div>`:''}</td>`+c('待辦',t.length?`${t.filter(x=>x.done).length}/${t.length}`:'')+subj.map(([f,n])=>c(n,papers(k).length>1?papers(k).map((_,j)=>marks(k,j)[f]??'–').join('／').replace(/^[–／]+$/,''):g[f])).join('')+c('時間',+g.hours?g.hours+' 小時':'')+c('備忘錄',g.memo,' class="n"')+'</tr>'}).join('')}
+function view(force){cal();fill(force);compare();draw();log()}
 function go(k,scroll){if(!days.includes(k))return;sel=k;try{sessionStorage.setItem('exam-day',k)}catch{}view(true);if(scroll)$('day').scrollIntoView({block:'start'})}
 $('cal').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;go(k,innerWidth<960);$('cal').querySelector(`[data-k="${k}"]`).focus({preventScroll:true})}};
 $('tb').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k,true)};
@@ -171,7 +226,13 @@ $('prev').onclick=()=>go(days[days.indexOf(sel)-1]);$('next').onclick=()=>go(day
 $('memo').oninput=e=>change(sel,{memo:e.target.value});
 const addp=()=>{const n=split($('newpaper').value);$('newpaper').value='';if(n.length)change(sel,{paper:[...new Set([...split(get(sel).paper),...n])].join('、')})};
 $('addp').onsubmit=e=>{e.preventDefault();addp()};$('newpaper').onchange=addp;
-$('ptags').onclick=e=>{const i=e.target.dataset.p;if(i!=null)change(sel,{paper:split(get(sel).paper).filter((_,j)=>j!=i).join('、')})};
+$('ptags').onclick=e=>{const i=e.target.dataset.p;if(i==null)return;
+  const old=papers(sel),rest=split(get(sel).paper).filter((_,j)=>j!=i),now=rest.filter(t=>!/補習/.test(t)),f={paper:rest.join('、')};
+  if(now.length&&old[0]!==now[0]){const m={...more(sel),[old[0]]:marks(sel,0)},n=m[now[0]]||{};delete m[now[0]];Object.assign(f,{more:m,math:n.math??null,soft:n.soft??null,hard:n.hard??null})}
+  change(sel,f)};
+$('more').oninput=e=>{const{j,f}=e.target.dataset,v=e.target.value,t=papers(sel)[+j];if(t)change(sel,{more:{...more(sel),[t]:{...more(sel)[t],[f]:v===''?null:Math.max(0,Math.min(100,+v))}}})};$('more').addEventListener('focusout',()=>setTimeout(compare));
+$('grp').innerHTML=Object.keys(STD.交大).map(g=>`<option${g===grp?' selected':''}>${g}</option>`).join('');$('grp').onchange=e=>{grp=e.target.value;try{localStorage.setItem(KG,grp)}catch{}compare()};
+$('f1').onclick=()=>{only=true;compare()};$('f2').onclick=()=>{only=false;compare()};$('rows').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k,true)};
 for(const f of['math','soft','hard','hours']){$(f).oninput=e=>{const v=e.target.value;change(sel,{[f]:v===''?null:Math.max(0,Math.min(f==='hours'?24:100,+v))})};$(f).onblur=()=>fill()}
 $('fs').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)change(sel,{hours:Math.max(0,Math.min(24,(+get(sel).hours||0)+ +m))})});
 $('add').onsubmit=e=>{e.preventDefault();const t=$('newtodo').value.trim();if(t){$('newtodo').value='';change(sel,{todos:[...todos(sel),{t,done:false}]})}};
@@ -191,4 +252,187 @@ view(true);
     view()},e=>{console.warn(e);clearTimeout(slow);say('讀取失敗，請重新整理頁面')})
 })();
 }
-</script></body></html>
+</script><!-- ===== AI 聊天框（獨立區塊，不讀寫 exam-days 或 exam-pending） ===== -->
+<script>
+// 同步和 AI 聊天框共用這個後端。部署好後，把網址填進下面的引號，例如 'https://exam-ai.你的名稱.workers.dev'
+// 這裡只能放網址。不要放 OpenAI 金鑰或通行碼，因為所有人都看得到這個檔案。
+const AI_BACKEND = '';
+</script>
+<style>
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#ai-open{position:fixed;z-index:20;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:54px;padding:8px 22px;font-weight:900;font-size:17px;color:#fff;border:2px solid #fff;background:linear-gradient(#3c3c3c,#000);box-shadow:0 5px 0 #8f8f8f,0 12px 20px #0009}
+#ai-open:active{transform:translateY(5px);box-shadow:0 0 0 #8f8f8f}
+#ai{position:fixed;z-index:30;inset:auto 16px 16px auto;margin:0;padding:0;border:0;width:min(420px,calc(100vw - 32px));height:min(660px,calc(100dvh - 32px));max-width:none;max-height:none;color:var(--ink);background:var(--card);border-radius:16px;box-shadow:0 0 0 2px #fff,0 6px 0 2px #8f8f8f,0 24px 50px #000b;overflow:hidden}
+#ai[open]{display:flex;flex-direction:column}#ai::backdrop{background:#000a}#ai [hidden]{display:none!important}
+#ai header{flex:none;display:flex;align-items:center;gap:8px;padding:10px 10px 12px 16px;color:#fff;background:linear-gradient(160deg,#3a3a3a,#0b0b0b)}
+#ai header div{flex:1}#ai h2{font-size:20px}#ai-st{font-size:14px;line-height:1.35;color:#ddd}
+#ai header button{flex:none;color:#fff;background:#2b2b2b;border-color:#777;box-shadow:none;padding:6px 14px}
+#ai-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+#ai-log>*{flex:none}#ai-log .q,#ai-log .a{max-width:90%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#ai-log .q{align-self:flex-end;background:#111;color:#fff;border-bottom-right-radius:4px;box-shadow:0 3px 0 #777}
+#ai-log .a{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px;box-shadow:0 3px 0 var(--edge)}
+#ai-log .err{border:2px solid light-dark(#b3261e,#ff9a90)}#ai-log .err b{color:light-dark(#b3261e,#ffb4ab)}
+#ai-log .a .row,#ai-setup .row{margin-top:8px}#ai-log pre{margin:8px 0;padding:10px;overflow-x:auto;white-space:pre;font-size:14px;border-radius:8px;background:var(--bg)}
+#ai-log .n,#ai-setup p{color:var(--soft);font-size:15px}
+#ai-log .w::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:ai-spin .8s linear infinite}@keyframes ai-spin{to{transform:rotate(1turn)}}
+#ai-setup,#ai-form{flex:none;margin:0;padding:12px 16px;border-top:1px solid var(--line)}
+#ai-q{min-height:52px;max-height:150px;resize:none}#ai-form .row{align-items:flex-end}
+#ai .go{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700}
+#ai-form small{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:13px;line-height:1.4;color:var(--soft)}#ai-n{flex:none}
+@media(max-width:600px){#ai{inset:0 0 auto 0;width:100%;height:100dvh;border-radius:0;box-shadow:none}#ai header{padding-top:calc(10px + env(safe-area-inset-top,0px))}#ai-form{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+</style>
+<button id="ai-open" type="button" aria-haspopup="dialog">問 AI</button>
+<dialog id="ai" aria-labelledby="ai-title">
+<header><div><h2 id="ai-title">問 AI</h2><p id="ai-st" role="status">尚未設定</p></div><button id="ai-clear" type="button">清除</button><button id="ai-close" type="button">關閉</button></header>
+<div id="ai-log" role="log" aria-label="對話內容" tabindex="0"></div>
+<form id="ai-setup" hidden><label for="ai-code">通行碼</label><input id="ai-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><div class="row"><button class="go">確認</button><p>通行碼會存在這台裝置，不是 OpenAI 金鑰。</p></div></form>
+<form id="ai-form"><div class="row"><textarea id="ai-q" rows="1" aria-label="輸入問題" placeholder="輸入問題，或貼上題目"></textarea><button id="ai-send" class="go">送出</button></div><small><span>問題會經由你的後端送到 OpenAI。AI 可能會答錯，請對照詳解。</span><span id="ai-n"></span></small></form>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i),MAX=2000,KC='exam-ai-code',KT='exam-ai-chat';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let base='',state='unset';   // unset 未設定｜badurl 網址錯誤｜code 需要通行碼｜checking 確認中｜down 連不到｜ready 可提問
+if(AI_BACKEND.trim())try{const u=new URL(AI_BACKEND.trim());if(u.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(u.hostname))throw 0;base=u.origin;state='code'}catch{state='badurl'}
+let code=load(KC,''),turns=load(KT,[]),ctl=null,waited=0,clock=0,why='';
+if(typeof code!=='string')code='';
+turns=Array.isArray(turns)?turns.filter(t=>t&&typeof t.q==='string'&&typeof t.a==='string'):[];
+const save=()=>store(KT,turns.filter(t=>t.a).slice(-20).map(({q,a,cut})=>({q,a,cut})));
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+// 回答一律當純文字處理，只認得程式碼區塊和粗體，不會插入 HTML
+function rich(box,text){text.split(/```[^\n`]*\n([\s\S]*?)```/).forEach((part,i)=>{if(i%2)box.append(el('pre','',part.replace(/\n$/,'')));else part.split(/\*\*([^*\n]+)\*\*/).forEach((s,j)=>{if(s)box.append(j%2?el('strong','',s):s)})})}
+const LINE={unset:'尚未設定後端，目前不能提問',badurl:'後端網址格式不正確',code:'請先輸入通行碼',checking:'正在確認後端…',down:'連不到後端',ready:'後端已回應，可以提問'};
+function ui(){
+  $('ai-st').textContent=ctl?'等待回答中…':LINE[state];
+  $('ai-setup').hidden=state!=='code';$('ai-form').hidden=state==='code';
+  $('ai-q').disabled=state!=='ready';$('ai-send').disabled=state!=='ready'||!!ctl||!$('ai-q').value.trim()||$('ai-q').value.trim().length>MAX;
+  $('ai-clear').hidden=!turns.length;$('ai-clear').disabled=!!ctl;
+  const n=$('ai-q').value.trim().length;$('ai-n').textContent=n>MAX?`超過 ${n-MAX} 字`:`${n}／${MAX}`}
+function draw(){
+  const L=$('ai-log');L.replaceChildren();
+  if(state==='unset')L.append(el('p','n','聊天框已經裝好，但還沒有接上 AI 後端。請照部署說明建立後端，再把網址填進 index.html 的 AI_BACKEND。'));
+  else if(state==='badurl')L.append(el('p','n','AI_BACKEND 要填完整的 https:// 網址，請檢查 index.html。'));
+  else if(!turns.length)L.append(el('p','n','可以貼上題目，或問觀念、解法和算到一半卡住的地方。'));
+  turns.forEach((t,i)=>{L.append(el('div','q',t.q));
+    if(t.a){const b=el('div','a');rich(b,t.a);if(t.cut)b.append(el('p','n','（回答太長被截斷，可以輸入「繼續」）'));L.append(b)}
+    else if(t.err){const b=el('div','a err');b.append(el('b','','沒有得到回答'),'\n'+t.err);const r=el('div','row'),x=el('button','','重試');x.type='button';x.disabled=state!=='ready';x.onclick=()=>ask(i);r.append(x);b.append(r);L.append(b)}
+    else{const b=el('div','a'),s=el('span','w','思考中… '),c=el('span','',waited+' 秒');c.id='ai-sec';c.setAttribute('aria-hidden','true');const r=el('div','row'),x=el('button','','取消');x.type='button';x.onclick=()=>ctl?.abort('user');r.append(x);b.append(s,c,r);L.append(b)}});
+  if(state==='down'||(state==='code'&&why)){const b=el('div','a err');b.append(el('b','',state==='down'?'連不到後端':'通行碼沒有通過'),'\n'+why);if(state==='down'){const r=el('div','row'),x=el('button','','重新連線');x.type='button';x.onclick=check;const y=el('button','','改通行碼');y.type='button';y.onclick=()=>{code='';store(KC,null);why='';state='code';draw();$('ai-code').focus()};r.append(x,y);b.append(r)}L.append(b)}
+  L.scrollTop=L.scrollHeight;ui()}
+async function call(path,body,ms,c=new AbortController){
+  const t=setTimeout(()=>c.abort('timeout'),ms);
+  try{
+    const r=await fetch(base+path,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',Authorization:'Bearer '+encodeURIComponent(code)},body:JSON.stringify(body),signal:c.signal});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d)throw{code:d?.error?.code||'bad_reply',text:typeof d?.error?.message==='string'?d.error.message:`後端回傳異常（${r.status}）`};
+    return d
+  }catch(e){
+    if(e?.code&&e.text)throw e;
+    if(c.signal.aborted)throw c.signal.reason==='user'?{code:'cancel',text:'已取消。如果 OpenAI 已經開始處理，這題仍可能計費。'}:{code:'timeout',text:'等太久沒有回應，請再試一次。'};
+    throw{code:'network',text:navigator.onLine===false?'目前沒有網路。':'請檢查網路、後端網址，以及後端的 ALLOWED_ORIGIN 設定。'}
+  }finally{clearTimeout(t)}}
+async function check(){
+  if(!base||!code){draw();return}
+  state='checking';why='';draw();
+  try{const d=await call('/check',{},15000);if(d.ok!==true)throw{code:'bad_reply',text:'這個網址的回應不是 AI 後端。'};state='ready';store(KC,code)}
+  catch(e){why=e.text;if(e.code==='bad_code'){code='';store(KC,null);state='code'}else state='down'}
+  draw();if($('ai').open&&innerWidth>600)(state==='ready'?$('ai-q'):$('ai-code')).focus()}
+async function ask(i){
+  if(ctl||state!=='ready')return;
+  const t=turns[i];t.err='';ctl=new AbortController;waited=0;
+  clock=setInterval(()=>{waited++;const s=$('ai-sec');if(s)s.textContent=waited+' 秒'},1000);draw();
+  const past=turns.slice(0,i).filter(x=>x.a).slice(-6).flatMap(x=>[{role:'user',content:x.q},{role:'assistant',content:x.a}]);
+  try{const d=await call('/chat',{messages:[...past,{role:'user',content:t.q}]},100000,ctl);
+    if(typeof d.reply!=='string'||!d.reply.trim())throw{code:'bad_reply',text:'後端沒有傳回答案。'};
+    t.a=d.reply;t.cut=!!d.truncated;save()}
+  catch(e){t.err=e.text;if(e.code==='bad_code'){code='';store(KC,null);state='code';why=e.text}}
+  clearInterval(clock);ctl=null;draw()}
+function fit(){const a=$('ai'),v=window.visualViewport;if(a.open&&innerWidth<=600&&v){a.style.top=v.offsetTop+'px';a.style.height=v.height+'px'}else a.style.top=a.style.height=''}
+function open(){const a=$('ai');if(a.open)return;if(!code){const c=load(KC,'');if(typeof c==='string')code=c}if(innerWidth<=600){a.showModal();document.documentElement.style.overflow='hidden'}else a.show();$('ai-open').hidden=true;fit();draw();if(state==='code'&&code||state==='down')check();else if(innerWidth>600)(state==='ready'?$('ai-q'):state==='code'?$('ai-code'):$('ai-close')).focus()}
+$('ai-open').onclick=open;$('ai-close').onclick=()=>$('ai').close();
+$('ai').onclose=()=>{document.documentElement.style.overflow='';$('ai-open').hidden=false;$('ai-open').focus({preventScroll:true})};
+$('ai').onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();$('ai').close()}};
+$('ai-setup').onsubmit=e=>{e.preventDefault();const v=$('ai-code').value.trim();if(!v)return;code=v;$('ai-code').value='';check()};
+$('ai-form').onsubmit=e=>{e.preventDefault();const q=$('ai-q').value.trim();if(!q||q.length>MAX||ctl||state!=='ready')return;turns=turns.filter(t=>t.a);turns.push({q,a:''});$('ai-q').value='';$('ai-q').style.height='';ask(turns.length-1)};
+$('ai-q').oninput=()=>{const t=$('ai-q');t.style.height='auto';t.style.height=Math.min(150,t.scrollHeight+3)+'px';ui()};
+// 電腦按 Enter 送出、Shift+Enter 換行；中文選字時按 Enter 不會送出；手機按 Enter 是換行
+$('ai-q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('ai-form').requestSubmit()}};
+let sure=0;$('ai-clear').onclick=()=>{const b=$('ai-clear');if(!sure){b.textContent='確定清除？';sure=setTimeout(()=>{sure=0;b.textContent='清除'},3000);return}clearTimeout(sure);sure=0;b.textContent='清除';turns=[];store(KT,null);draw()};
+visualViewport?.addEventListener('resize',fit);visualViewport?.addEventListener('scroll',fit);addEventListener('resize',fit);
+draw();
+}
+</script>
+<!-- ===== AI 聊天框結束 ===== -->
+<!-- ===== 手機電腦同步（獨立區塊，和聊天框共用後端網址與通行碼） ===== -->
+<style>
+#sy-top{color:#fff;background:#2b2b2b;border-color:#777;box-shadow:0 3px 0 #777;padding:4px 16px}
+#sync{padding-top:8px}#sync .box{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:14px;box-shadow:0 5px 0 var(--edge),0 12px 18px #0002;max-width:640px}#sync [hidden]{display:none!important}
+#sy-st{font-weight:700}#sy-note{color:var(--soft);font-size:15px;margin-top:4px}#sync .row{flex-wrap:wrap;margin-top:12px}#sy-form input{margin-bottom:0}#sync .go{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700}
+</style>
+<section class="band" id="sync"><h2>手機電腦同步</h2><div class="box"><p id="sy-st" role="status"></p><p id="sy-note"></p>
+<form id="sy-form" hidden style="margin-top:12px"><label for="sy-code">通行碼</label><input id="sy-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"><div class="row"><button class="go">開始同步</button></div></form>
+<div class="row" id="sy-pick" hidden><button type="button" class="go" id="sy-cloud">用雲端的</button><button type="button" id="sy-local">用這台的</button></div>
+<div class="row" id="sy-on" hidden><button type="button" id="sy-now">立即同步</button><button type="button" id="sy-off">停止同步</button></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),KD='exam-days',KS='exam-sync',KC='exam-ai-code',J=JSON.stringify;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const same=(a,b)=>{a??=null;b??=null;if(isO(a)&&isO(b))return[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>same(a[k],b[k]));return J(a)===J(b)};
+let url='',badurl=false;if(AI_BACKEND.trim())try{const u=new URL(AI_BACKEND.trim());if(u.protocol!=='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(u.hostname))throw 0;url=u.origin}catch{badurl=true}
+// st.base 是上次同步時雲端的內容，用來分辨哪一台改了什麼；原本的 exam-days 格式不變
+let st=load(KS,{});if(!isO(st))st={};let cur={},busy=false,again=false,timer=0,state='',note='',clash=0,last=0;
+const keep=()=>localStorage.setItem(KS,J(st)),local=()=>{const d=load(KD,null);return isO(d)?d:cur};
+// 三方合併：只有一邊改就採用那邊；兩邊都改同一格時依 win 決定，備忘錄則兩份都留
+function merge(b,l,r,win,hit,top=true){
+  const o={};for(const k of new Set([...Object.keys(r||{}),...Object.keys(l||{})])){const B=b?.[k],L=l?.[k],R=r?.[k];let v;
+    if(same(L,R))v=L??R;else if(same(L,B))v=R;else if(same(R,B))v=L;
+    else if(isO(L)&&isO(R))v=merge(B,L,R,win,hit,false);
+    else{hit.n++;v=win==='cloud'?R:L;if(top&&k==='memo'&&!win&&L&&R)v=L.includes(R)?L:R.includes(L)?R:R+'\n—— 另一台裝置 ——\n'+L}
+    if(v!==undefined)o[k]=v}return o}
+async function post(put){
+  const c=new AbortController,t=setTimeout(()=>c.abort(),20000);
+  try{const r=await fetch(url+'/sync',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',Authorization:'Bearer '+encodeURIComponent(load(KC,''))},body:J({put}),signal:c.signal});
+    const d=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(d?.days))throw{code:d?.error?.code||'bad',text:d?.error?.message||'後端沒有同步功能，請更新 worker.js。'};return d}
+  catch(e){if(e?.text)throw e;throw{code:'net',text:navigator.onLine===false?'目前沒有網路，恢復後會自動同步。':'連不到後端，請檢查網路、網址和 ALLOWED_ORIGIN。'}}
+  finally{clearTimeout(t)}}
+async function round(pick){
+  for(let n=0;n<12;n++){
+    st=load(KS,{});if(!st.on)return;
+    const first=!st.base,L0=local(),dirty=first?[]:Object.keys(L0).filter(k=>!same(L0[k],st.base[k]?.d)).slice(0,8);
+    if(n&&!dirty.length&&!first)return;
+    const put=dirty.map(k=>({k,doc:L0[k],v:st.base[k]?.v||0})),res=await post(put);
+    if(!load(KS,{}).on)return;
+    const done=new Set(res.saved||[]),fresh=!localStorage.getItem(KD),L=local(),out={...L},base={},hit={n:0},days=[];
+    for(const{k,doc,v}of res.days){
+      const h={n:0},B=first?undefined:done.has(k)?put.find(p=>p.k===k).doc:st.base[k]?.d;
+      out[k]=merge(B,L[k],doc,first?(fresh?'cloud':pick||'ask'):'',h);if(h.n){hit.n+=h.n;days.push(k)}base[k]={d:doc,v}}
+    if(first&&!fresh&&!pick&&hit.n){clash=days.length;throw{code:'choose'}}
+    if(!same(out,L)||fresh){if(first&&!fresh)try{localStorage.setItem('exam-days-before-sync',J(L))}catch{}
+      localStorage.setItem(KD,J(out));dispatchEvent(new StorageEvent('storage',{key:KD}))}
+    st.base=base;keep()}
+}
+async function run(pick){
+  if(!url||!st.on)return;if(busy){again=true;return}
+  busy=true;clearTimeout(timer);if(state!=='ok')show('sync');
+  try{const f=()=>round(pick);await(navigator.locks?navigator.locks.request('exam-sync',f):f());if(st.on){last=Date.now();show('ok')}}
+  catch(e){if(e?.code==='bad_code'){st.on=false;keep();show('code',e.text)}else if(e?.code==='choose')show('choose');else show('err',e?.text||'這台裝置存不下資料，請先匯出備份。')}
+  busy=false;clearTimeout(timer);
+  if(again){again=false;timer=setTimeout(run,300)}else if(st.on&&state!=='choose')timer=setTimeout(tick,state==='err'?30000:15000)}
+const tick=()=>{if(document.visibilityState==='visible')run()};
+function show(s,n=''){
+  state=s;note=n;const t=last&&new Date(last).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const M={unset:['還沒設定同步後端','目前每台裝置各存各的。請照部署說明建立後端，再把網址填進 AI_BACKEND。'],badurl:['後端網址格式不正確','AI_BACKEND 要填完整的 https:// 網址。'],code:['還沒開始同步',n||'輸入通行碼後，這台裝置會和雲端同步。每台裝置都要輸入一次。'],sync:['同步中…',''],ok:['已同步','上次同步 '+t+'。改動後幾秒內上傳，打開著的另一台約 15 秒內會更新。'],err:['同步沒有成功',n+' 內容仍存在這台裝置，會自動重試。'],choose:['這台和雲端的內容不一樣',`有 ${clash} 天填的內容不同。請選擇這些不同的格子要用哪一份，其他只有一邊有填的內容都會保留。`]}[s];
+  if($('sy-st').textContent!==M[0])$('sy-st').textContent=M[0];$('sy-note').textContent=M[1];$('sy-form').hidden=s!=='code';$('sy-pick').hidden=s!=='choose';$('sy-on').hidden=!['sync','ok','err'].includes(s);
+  $('sy-top').textContent={unset:'同步：未設定',badurl:'同步：網址錯誤',code:'同步：未開始',sync:'同步中…',ok:'已同步',err:'同步失敗',choose:'同步：請選擇'}[s]}
+const top=document.createElement('button');top.type='button';top.id='sy-top';top.onclick=()=>$('sync').scrollIntoView({block:'start'});document.querySelector('#top header').append(top);
+$('sy-form').onsubmit=e=>{e.preventDefault();const v=$('sy-code').value.trim();if(!v)return;$('sy-code').value='';localStorage.setItem(KC,J(v));st={on:true};keep();run()};
+$('sy-cloud').onclick=()=>run('cloud');$('sy-local').onclick=()=>run('local');$('sy-now').onclick=()=>run();
+$('sy-off').onclick=()=>{st={on:false};keep();clearTimeout(timer);last=0;show('code','已停止同步，這台裝置的紀錄還在。')};
+show(badurl?'badurl':!url?'unset':st.on&&load(KC,'')?'sync':'code');if(st.on&&!load(KC,''))st.on=false;
+(async()=>{(await window.claude.use('db')).collection('days').onSnapshot(s=>{cur=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(st.on&&st.base&&state!=='choose'&&!busy&&Object.keys(cur).some(k=>!same(cur[k],st.base[k]?.d))){clearTimeout(timer);timer=setTimeout(run,1200)}else if(busy)again=true},()=>{});run()})();
+addEventListener('online',()=>run());addEventListener('focus',()=>state!=='choose'&&run());document.addEventListener('visibilitychange',()=>state!=='choose'&&tick());
+}
+</script>
+<!-- ===== 同步結束 ===== -->
+</body></html>
